@@ -9,6 +9,8 @@ export interface Order {
   customerName: string;
   status: OrderStatus;
   createdAt: string;
+  /** Raison du rejet renvoyée par product-service (null si la commande n'est pas rejetée). */
+  rejectionReason: string | null;
 }
 
 /** Corps envoyé en POST /api/orders (CreateOrderRequest). */

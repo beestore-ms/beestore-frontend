@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
     <h1 class="page-title">Commandes</h1>
-    <p class="page-subtitle">Commandes servies par <strong>order-service</strong> (port 8082). Chaque création publie un événement <code>OrderCreated</code> dans Kafka.</p>
+    <p class="page-subtitle">Commandes servies par <strong>order-service</strong> (port 8082). Chaque création publie <code>OrderCreated</code> dans Kafka ; product-service répond par <code>StockChecked</code>.</p>
   </div>
   <div class="page-actions">
     <button class="btn btn--secondary" (click)="charger()" [disabled]="loading()">
@@ -43,7 +43,7 @@
       <select id="productId" class="input" formControlName="productId" [class.is-invalid]="erreur('productId')">
         <option [ngValue]="null" disabled>Choisir un produit…</option>
         @for (p of products(); track p.id) {
-          <option [ngValue]="p.id">{{ p.name }} — stock {{ p.stock }}</option>
+          <option [ngValue]="p.id" [disabled]="p.stock === 0">{{ p.name }} — {{ p.stock === 0 ? 'rupture de stock' : 'stock ' + p.stock }}</option>
         }
       </select>
       @if (erreur('productId'); as msg) { <span class="field__error">{{ msg }}</span> }
@@ -67,7 +67,7 @@
       @if (saving()) { <span class="spinner"></span> } @else { <app-icon name="cart" /> }
       Passer la commande
     </button>
-    <p class="muted hint">La commande est créée avec le statut <strong>En attente</strong>. product-service la reçoit via Kafka.</p>
+    <p class="muted hint">La commande est créée <strong>En attente</strong>. product-service vérifie le stock et répond via Kafka : elle passe alors à <strong>Confirmée</strong> ou <strong>Rejetée</strong>.</p>
   </form>
 
   <!-- Liste : GET /api/orders -->
@@ -113,6 +113,7 @@
                         [class.badge--warning]="o.status === 'PENDING'"
                         [class.badge--success]="o.status === 'CONFIRMED'"
                         [class.badge--danger]="o.status === 'REJECTED'">{{ libelleStatut(o.status) }}</span>
+                  @if (o.rejectionReason) { <span class="reason">{{ o.rejectionReason }}</span> }
                 </td>
                 <td class="muted">{{ o.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
               </tr>

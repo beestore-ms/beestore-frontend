@@ -114,9 +114,12 @@ export class CommandeList implements OnInit {
       .subscribe({
         next: (o) => {
           this.orders.update((list) => [...list, o]);
-          this.toast.success(`Commande #${o.id} enregistrée (${o.status}) et publiée dans Kafka.`);
+          this.toast.success(`Commande #${o.id} enregistrée et publiée dans Kafka.`);
           this.form.reset({ productId: v.productId, quantity: 1, customerName: '' });
           this.saving.set(false);
+          // La réponse de product-service arrive de façon asynchrone (saga) :
+          // on recharge les statuts et les stocks une seconde et demie plus tard.
+          setTimeout(() => this.actualiserCommandes(), 1500);
         },
         error: (e: ApiError) => {
           // Le serveur reste la référence : il renvoie le détail par champ (ApiError.details)
